@@ -1,0 +1,912 @@
+---
+// pages/orders/[id].astro — SolePath Order Tracking
+import BaseLayout from '../../layouts/BaseLayout.astro'
+
+export const prerender = false
+const { id } = Astro.params
+---
+
+<BaseLayout title={`Pesanan ${id}`} description="Lacak status pesananmu di SolePath.">
+
+  <div class="order-page">
+
+    <!-- ── Left: Timeline ── -->
+    <main class="order-main">
+
+      <!-- Header -->
+      <div class="order-header">
+        <a href="/orders" class="back-link">
+          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/>
+          </svg>
+          Semua Pesanan
+        </a>
+
+        <div class="order-id-block">
+          <span class="order-id-label">Order ID</span>
+          <h1 class="order-id-val" id="order-id-display">—</h1>
+        </div>
+
+        <div class="order-meta-row">
+          <span class="order-date" id="order-date">—</span>
+          <span class="status-pill" id="status-pill">—</span>
+        </div>
+      </div>
+
+      <!-- Timeline -->
+      <section class="timeline-section" aria-label="Status pesanan">
+        <h2 class="section-eyebrow">Perjalanan Pesanan</h2>
+
+        <div class="timeline" id="timeline" role="list">
+
+          <!-- Step: Diterima -->
+          <div class="timeline-item" data-status="pending" role="listitem">
+            <div class="tl-left">
+              <div class="tl-icon" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+              </div>
+              <div class="tl-line" aria-hidden="true"></div>
+            </div>
+            <div class="tl-content">
+              <h3 class="tl-title">Pesanan Diterima</h3>
+              <p class="tl-desc">Pesananmu telah kami terima dan sedang menunggu konfirmasi.</p>
+              <span class="tl-time" data-key="pending">—</span>
+            </div>
+          </div>
+
+          <!-- Step: Diproses -->
+          <div class="timeline-item" data-status="processing" role="listitem">
+            <div class="tl-left">
+              <div class="tl-icon" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9"/>
+                </svg>
+              </div>
+              <div class="tl-line" aria-hidden="true"></div>
+            </div>
+            <div class="tl-content">
+              <h3 class="tl-title">Diproses</h3>
+              <p class="tl-desc">Pesananmu sedang dikemas dengan penuh kasih di atelier kami.</p>
+              <span class="tl-time" data-key="processing">—</span>
+            </div>
+          </div>
+
+          <!-- Step: Dikirim -->
+          <div class="timeline-item" data-status="shipped" role="listitem">
+            <div class="tl-left">
+              <div class="tl-icon" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 00-10.026 0 1.106 1.106 0 00-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12"/>
+                </svg>
+              </div>
+              <div class="tl-line" aria-hidden="true"></div>
+            </div>
+            <div class="tl-content">
+              <h3 class="tl-title">Dikirim</h3>
+              <p class="tl-desc">Paketmu sudah dalam perjalanan menuju alamatmu.</p>
+              <span class="tl-time" data-key="shipped">—</span>
+            </div>
+          </div>
+
+          <!-- Step: Selesai -->
+          <div class="timeline-item" data-status="done" role="listitem">
+            <div class="tl-left">
+              <div class="tl-icon" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"/>
+                </svg>
+              </div>
+            </div>
+            <div class="tl-content">
+              <h3 class="tl-title">Selesai</h3>
+              <p class="tl-desc">Pesanan telah diterima. Semoga setiap langkahmu semakin bercerita.</p>
+              <span class="tl-time" data-key="done">—</span>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Delivery info -->
+      <section class="delivery-section" aria-label="Info pengiriman">
+        <h2 class="section-eyebrow">Detail Pengiriman</h2>
+        <div class="delivery-card">
+          <div class="delivery-row">
+            <span class="delivery-label">Nama Penerima</span>
+            <span class="delivery-val" id="d-name">—</span>
+          </div>
+          <div class="delivery-row">
+            <span class="delivery-label">Email</span>
+            <span class="delivery-val" id="d-email">—</span>
+          </div>
+          <div class="delivery-row">
+            <span class="delivery-label">Alamat</span>
+            <span class="delivery-val" id="d-address">—</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Not found state -->
+      <div class="not-found hidden" id="not-found">
+        <div class="nf-icon" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 15.803 7.5 7.5 0 0016.803 15.803z"/>
+          </svg>
+        </div>
+        <h2 class="nf-title">Pesanan tidak ditemukan</h2>
+        <p class="nf-sub">ID pesanan <strong id="nf-id">—</strong> tidak ada dalam riwayat pembelianmu.</p>
+        <a href="/orders" class="btn-back-orders">Lihat Semua Pesanan</a>
+      </div>
+
+    </main>
+
+    <!-- ── Right: Order items ── -->
+    <aside class="order-aside" aria-label="Item pesanan">
+      <div class="aside-inner">
+
+        <h2 class="aside-title">Item Pesanan</h2>
+
+        <div class="aside-items" id="aside-items">
+          <div class="aside-empty">Memuat...</div>
+        </div>
+
+        <div class="aside-divider" aria-hidden="true"></div>
+
+        <div class="aside-total-row">
+          <span>Total Pembayaran</span>
+          <span class="aside-total" id="aside-total">—</span>
+        </div>
+
+        <!-- Estimated arrival -->
+        <div class="eta-block" id="eta-block">
+          <div class="eta-icon" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </div>
+          <div class="eta-info">
+            <span class="eta-label">Estimasi Tiba</span>
+            <span class="eta-val" id="eta-val">—</span>
+          </div>
+        </div>
+
+        <!-- Share order -->
+        <button class="btn-share" id="btn-share" type="button">
+          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z"/>
+          </svg>
+          Salin Link Pesanan
+        </button>
+
+        <div class="share-toast hidden" id="share-toast" role="status" aria-live="polite">
+          Link disalin ke clipboard!
+        </div>
+
+      </div>
+    </aside>
+
+  </div>
+
+</BaseLayout>
+
+<style>
+  /* ══ PAGE LAYOUT ══ */
+  .order-page {
+    min-height: 100svh;
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    align-items: start;
+    background: var(--color-warm-white);
+  }
+
+  /* ══ MAIN / LEFT ══ */
+  .order-main {
+    padding: 3.5rem 3.5rem 5rem;
+    max-width: 700px;
+    width: 100%;
+  }
+
+  /* ── Back link ── */
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    color: var(--color-mauve);
+    text-decoration: none;
+    margin-bottom: 2rem;
+    transition: color 0.2s ease;
+  }
+
+  .back-link:hover { color: var(--color-rose-deep); }
+
+  /* ── Order header ── */
+  .order-id-block {
+    margin-bottom: 0.75rem;
+  }
+
+  .order-id-label {
+    font-family: var(--font-sans);
+    font-size: 0.65rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-rose-mid);
+    display: block;
+    margin-bottom: 0.3rem;
+  }
+
+  .order-id-val {
+    font-family: var(--font-serif);
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    font-weight: 600;
+    font-style: italic;
+    color: var(--color-rose-dark);
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+  }
+
+  .order-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 2.5rem;
+  }
+
+  .order-date {
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    color: var(--color-mauve);
+    letter-spacing: 0.02em;
+  }
+
+  /* ── Status pill ── */
+  .status-pill {
+    font-family: var(--font-sans);
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.9rem;
+    border-radius: 999px;
+    background: rgba(212, 120, 138, 0.12);
+    color: var(--color-rose-mid);
+    transition: background 0.3s ease, color 0.3s ease;
+  }
+
+  .status-pill.pending    { background: rgba(249, 200, 80, 0.15);  color: #b8860b; }
+  .status-pill.processing { background: rgba(100, 149, 237, 0.15); color: #3b5eb5; }
+  .status-pill.shipped    { background: rgba(100, 180, 237, 0.15); color: #1a7fb5; }
+  .status-pill.done       { background: rgba(76, 175, 125, 0.15);  color: #2e7d56; }
+
+  /* ── Section eyebrow ── */
+  .section-eyebrow {
+    font-family: var(--font-sans);
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--color-rose-mid);
+    margin-bottom: 1.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .section-eyebrow::before {
+    content: '';
+    display: block;
+    width: 20px;
+    height: 1px;
+    background: var(--color-rose-soft);
+  }
+
+  /* ══ TIMELINE ══ */
+  .timeline-section { margin-bottom: 3.5rem; }
+
+  .timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .timeline-item {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    gap: 1.25rem;
+    position: relative;
+  }
+
+  /* ── Left col: icon + line ── */
+  .tl-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+
+  .tl-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(212, 120, 138, 0.2);
+    background: var(--color-warm-white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(212, 120, 138, 0.3);
+    flex-shrink: 0;
+    transition: all 0.4s ease;
+    position: relative;
+    z-index: 1;
+  }
+
+  .tl-line {
+    width: 1.5px;
+    flex: 1;
+    min-height: 40px;
+    background: rgba(212, 120, 138, 0.15);
+    margin: 4px 0;
+    transition: background 0.4s ease;
+  }
+
+  /* ── Right col: content ── */
+  .tl-content {
+    padding-bottom: 2.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .timeline-item:last-child .tl-content { padding-bottom: 0; }
+
+  .tl-title {
+    font-family: var(--font-serif);
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: rgba(212, 120, 138, 0.4);
+    transition: color 0.4s ease;
+    line-height: 1.2;
+  }
+
+  .tl-desc {
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    color: rgba(212, 120, 138, 0.35);
+    line-height: 1.6;
+    transition: color 0.4s ease;
+  }
+
+  .tl-time {
+    font-family: var(--font-sans);
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    color: rgba(212, 120, 138, 0.3);
+    font-style: italic;
+    transition: color 0.4s ease;
+    margin-top: 0.1rem;
+  }
+
+  /* ── Active state ── */
+  .timeline-item.active .tl-icon {
+    background: var(--color-rose-blush);
+    border-color: var(--color-rose-mid);
+    color: var(--color-rose-deep);
+    box-shadow: 0 0 0 5px rgba(212, 120, 138, 0.1);
+  }
+
+  .timeline-item.active .tl-title { color: var(--color-rose-dark); }
+  .timeline-item.active .tl-desc  { color: var(--color-mauve); }
+  .timeline-item.active .tl-time  { color: var(--color-rose-mid); }
+
+  /* ── Done state ── */
+  .timeline-item.done .tl-icon {
+    background: var(--color-rose-deep);
+    border-color: var(--color-rose-deep);
+    color: #fdf6f0;
+    box-shadow: 0 4px 14px rgba(155, 58, 82, 0.22);
+  }
+
+  .timeline-item.done .tl-line { background: var(--color-rose-soft); }
+  .timeline-item.done .tl-title { color: var(--color-rose-dark); }
+  .timeline-item.done .tl-desc  { color: var(--color-mauve); }
+  .timeline-item.done .tl-time  { color: var(--color-rose-mid); }
+
+  /* ── Pulse on active icon ── */
+  .timeline-item.active .tl-icon::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(212, 120, 138, 0.3);
+    animation: pulse 2s ease infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1;   transform: scale(1); }
+    50%       { opacity: 0;   transform: scale(1.3); }
+  }
+
+  /* ══ DELIVERY SECTION ══ */
+  .delivery-section { margin-bottom: 0; }
+
+  .delivery-card {
+    background: #fff;
+    border: 1px solid rgba(212, 120, 138, 0.12);
+    border-radius: 18px;
+    overflow: hidden;
+  }
+
+  .delivery-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1rem 1.4rem;
+    border-bottom: 1px solid rgba(212, 120, 138, 0.08);
+  }
+
+  .delivery-row:last-child { border-bottom: none; }
+
+  .delivery-label {
+    font-family: var(--font-sans);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-rose-mid);
+    flex-shrink: 0;
+    padding-top: 0.1rem;
+  }
+
+  .delivery-val {
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+    color: var(--color-rose-dark);
+    text-align: right;
+    line-height: 1.55;
+  }
+
+  /* ══ NOT FOUND ══ */
+  .not-found {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 5rem 2rem;
+    gap: 1rem;
+  }
+
+  .not-found.hidden { display: none; }
+
+  .nf-icon {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    background: var(--color-rose-blush);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-rose-mid);
+    margin-bottom: 0.5rem;
+  }
+
+  .nf-title {
+    font-family: var(--font-serif);
+    font-size: 1.6rem;
+    font-weight: 600;
+    color: var(--color-rose-dark);
+  }
+
+  .nf-sub {
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+    color: var(--color-mauve);
+    max-width: 300px;
+    line-height: 1.65;
+  }
+
+  .btn-back-orders {
+    display: inline-flex;
+    align-items: center;
+    background: var(--color-rose-deep);
+    color: #fdf6f0;
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.85rem 2rem;
+    border-radius: 999px;
+    text-decoration: none;
+    transition: background 0.2s ease, transform 0.2s ease;
+    box-shadow: 0 4px 18px rgba(155, 58, 82, 0.22);
+    margin-top: 0.5rem;
+  }
+
+  .btn-back-orders:hover {
+    background: var(--color-rose-dark);
+    transform: translateY(-2px);
+  }
+
+  /* ══ ASIDE / RIGHT ══ */
+  .order-aside {
+    position: sticky;
+    top: 0;
+    min-height: 100svh;
+    background: var(--color-rose-blush);
+    border-left: 1px solid rgba(212, 120, 138, 0.14);
+    padding: 3.5rem 2rem 4rem;
+  }
+
+  .aside-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    margin-top: 3.5rem;
+  }
+
+  .aside-title {
+    font-family: var(--font-serif);
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--color-rose-dark);
+    letter-spacing: -0.01em;
+  }
+
+  /* ── Item list ── */
+  .aside-items {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .aside-empty {
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    color: rgba(212, 120, 138, 0.45);
+    font-style: italic;
+  }
+
+  .aside-item {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    animation: fadeUp 0.35s ease both;
+  }
+
+  .ai-img {
+    width: 52px;
+    height: 52px;
+    border-radius: 10px;
+    object-fit: cover;
+    background: var(--color-rose-soft);
+    flex-shrink: 0;
+  }
+
+  .ai-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.12rem;
+  }
+
+  .ai-name {
+    font-family: var(--font-sans);
+    font-size: 0.83rem;
+    font-weight: 500;
+    color: var(--color-rose-dark);
+    line-height: 1.3;
+  }
+
+  .ai-meta {
+    font-family: var(--font-sans);
+    font-size: 0.68rem;
+    color: var(--color-rose-mid);
+    letter-spacing: 0.04em;
+  }
+
+  .ai-price {
+    font-family: var(--font-sans);
+    font-size: 0.83rem;
+    font-weight: 500;
+    color: var(--color-rose-deep);
+    white-space: nowrap;
+  }
+
+  /* ── Total ── */
+  .aside-divider {
+    height: 1px;
+    background: rgba(212, 120, 138, 0.2);
+  }
+
+  .aside-total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-rose-mid);
+  }
+
+  .aside-total {
+    font-family: var(--font-serif);
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--color-rose-deep);
+    text-transform: none;
+    letter-spacing: -0.01em;
+  }
+
+  /* ── ETA block ── */
+  .eta-block {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.95rem 1.1rem;
+    background: rgba(253, 246, 240, 0.75);
+    border: 1px solid rgba(212, 120, 138, 0.18);
+    border-radius: 14px;
+  }
+
+  .eta-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    background: var(--color-rose-blush);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-rose-deep);
+    flex-shrink: 0;
+  }
+
+  .eta-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+
+  .eta-label {
+    font-family: var(--font-sans);
+    font-size: 0.62rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-rose-mid);
+  }
+
+  .eta-val {
+    font-family: var(--font-sans);
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--color-rose-dark);
+  }
+
+  /* ── Share button ── */
+  .btn-share {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-mauve);
+    background: transparent;
+    border: 1px solid rgba(212, 120, 138, 0.22);
+    border-radius: 999px;
+    padding: 0.8rem 1rem;
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+  }
+
+  .btn-share:hover {
+    border-color: var(--color-rose-mid);
+    color: var(--color-rose-deep);
+    background: rgba(212, 120, 138, 0.06);
+  }
+
+  /* ── Share toast ── */
+  .share-toast {
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    color: #4caf7d;
+    text-align: center;
+    letter-spacing: 0.04em;
+    animation: fadeUp 0.3s ease;
+  }
+
+  .share-toast.hidden { display: none; }
+
+  /* ══ ANIMATIONS ══ */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ══ RESPONSIVE ══ */
+  @media (max-width: 1024px) {
+    .order-page {
+      grid-template-columns: 1fr;
+    }
+
+    .order-aside {
+      position: static;
+      min-height: unset;
+      border-left: none;
+      border-top: 1px solid rgba(212, 120, 138, 0.14);
+      padding: 2rem 1.5rem 3rem;
+    }
+
+    .aside-inner { margin-top: 0; }
+    .order-main  { padding: 2.5rem 2rem 3rem; max-width: 100%; }
+  }
+
+  @media (max-width: 640px) {
+    .order-main { padding: 2rem 1.25rem 3rem; }
+
+    .delivery-row {
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .delivery-val { text-align: left; }
+
+    .timeline-item { grid-template-columns: 40px 1fr; gap: 1rem; }
+    .tl-icon { width: 38px; height: 38px; }
+  }
+
+  @media (max-width: 480px) {
+    .order-id-val { font-size: 1.5rem; }
+    .eta-block { padding: 0.8rem 0.9rem; }
+  }
+</style>
+
+<script define:vars={{ orderId: id }}>
+  // ── Helpers ──────────────────────────────────────────
+  function fmt(n) {
+    return new Intl.NumberFormat('id-ID', {
+      style: 'currency', currency: 'IDR', minimumFractionDigits: 0,
+    }).format(n)
+  }
+
+  function fmtDate(iso) {
+    return new Date(iso).toLocaleDateString('id-ID', {
+      day: 'numeric', month: 'long', year: 'numeric',
+      hour: '2-digit', minute: '2-digit',
+    })
+  }
+
+  function fmtDateShort(iso) {
+    return new Date(iso).toLocaleDateString('id-ID', {
+      day: 'numeric', month: 'short', year: 'numeric',
+    })
+  }
+
+  // ── Status order ─────────────────────────────────────
+  const STATUS_ORDER = ['pending', 'processing', 'shipped', 'done']
+
+  const STATUS_LABELS = {
+    pending:    'Menunggu',
+    processing: 'Diproses',
+    shipped:    'Dikirim',
+    done:       'Selesai',
+  }
+
+  // ── Load order ────────────────────────────────────────
+  function loadOrder() {
+    let orders = []
+    try {
+      orders = JSON.parse(localStorage.getItem('solepath-orders') ?? '[]')
+    } catch { /* skip */ }
+
+    const order = orders.find(o => o.order_id === orderId)
+
+    const mainEl   = document.querySelector('.order-main')
+    const notFound = document.getElementById('not-found')
+    const nfId     = document.getElementById('nf-id')
+
+    if (!order) {
+      // Show not-found, hide other sections
+      document.querySelector('.order-header')?.remove()
+      document.querySelector('.timeline-section')?.remove()
+      document.querySelector('.delivery-section')?.remove()
+      notFound?.classList.remove('hidden')
+      if (nfId) nfId.textContent = orderId
+      document.getElementById('aside-items').innerHTML =
+        '<div class="aside-empty">Pesanan tidak ditemukan.</div>'
+      return
+    }
+
+    // ── Populate header ──
+    document.getElementById('order-id-display').textContent = order.order_id
+
+    document.getElementById('order-date').textContent =
+      `Dipesan ${fmtDate(order.created_at)}`
+
+    const pillEl = document.getElementById('status-pill')
+    pillEl.textContent = STATUS_LABELS[order.order_status] ?? order.order_status
+    pillEl.className   = `status-pill ${order.order_status}`
+
+    // ── Populate delivery ──
+    document.getElementById('d-name').textContent    = order.customer_name
+    document.getElementById('d-email').textContent   = order.customer_email
+    document.getElementById('d-address').textContent = order.customer_address
+
+    // ── Populate timeline ──
+    const currentIdx = STATUS_ORDER.indexOf(order.order_status)
+
+    document.querySelectorAll('.timeline-item').forEach((item, idx) => {
+      if (idx < currentIdx) {
+        item.classList.add('done')
+        // Show a simulated time for past steps
+        const stepKey = STATUS_ORDER[idx]
+        const timeEl  = item.querySelector(`.tl-time[data-key="${stepKey}"]`)
+        if (timeEl) {
+          const offset    = (currentIdx - idx) * 3600000 * 4
+          const stepDate  = new Date(new Date(order.created_at).getTime() + (idx * 3600000 * 2))
+          timeEl.textContent = fmtDateShort(stepDate.toISOString())
+        }
+      } else if (idx === currentIdx) {
+        item.classList.add('active')
+        const stepKey = STATUS_ORDER[idx]
+        const timeEl  = item.querySelector(`.tl-time[data-key="${stepKey}"]`)
+        if (timeEl) timeEl.textContent = fmtDate(order.created_at)
+      }
+    })
+
+    // ── Populate items ──
+    const itemsEl = document.getElementById('aside-items')
+    const items   = order.items ?? []
+
+    if (!items.length) {
+      itemsEl.innerHTML = '<div class="aside-empty">Tidak ada item.</div>'
+    } else {
+      itemsEl.innerHTML = items.map((item, i) => `
+        <div class="aside-item" style="animation-delay:${i * 0.07}s">
+          <img
+            src="${item.image ?? '/images/products/sneaker-01.jpg'}"
+            alt="${item.product_name}"
+            class="ai-img"
+            loading="lazy"
+          />
+          <div class="ai-info">
+            <span class="ai-name">${item.product_name}</span>
+            <span class="ai-meta">Size ${item.product_size} · ×${item.quantity}</span>
+          </div>
+          <span class="ai-price">${fmt(item.product_price * item.quantity)}</span>
+        </div>
+      `).join('')
+    }
+
+    document.getElementById('aside-total').textContent = fmt(order.total ?? 0)
+
+    // ── ETA ──
+    const etaEl = document.getElementById('eta-val')
+    if (order.order_status === 'done') {
+      document.getElementById('eta-block').style.display = 'none'
+    } else {
+      const etaDate = new Date(new Date(order.created_at).getTime() + 3 * 24 * 60 * 60 * 1000)
+      if (etaEl) etaEl.textContent = fmtDateShort(etaDate.toISOString())
+    }
+  }
+
+  loadOrder()
+
+  // ── Share / copy link ─────────────────────────────────
+  let shareTimer
+  document.getElementById('btn-share')?.addEventListener('click', () => {
+    navigator.clipboard.writeText(window.location.href).catch(() => {})
+    const toast = document.getElementById('share-toast')
+    toast?.classList.remove('hidden')
+    clearTimeout(shareTimer)
+    shareTimer = setTimeout(() => toast?.classList.add('hidden'), 2500)
+  })
+</script>

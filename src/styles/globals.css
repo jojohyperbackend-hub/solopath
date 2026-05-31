@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+@theme {
+  /* Colors */
+  --color-rose-blush:     #f9e4e8;
+  --color-rose-soft:      #f2c4ce;
+  --color-rose-mid:       #d4788a;
+  --color-rose-deep:      #9b3a52;
+  --color-rose-dark:      #6b2038;
+  --color-mauve:          #7a3d52;
+  --color-cream:          #fdf6f0;
+  --color-warm-white:     #fff9f7;
+
+  /* Typography */
+  --font-serif:           'Playfair Display', Georgia, serif;
+  --font-sans:            'DM Sans', system-ui, sans-serif;
+
+  /* Spacing */
+  --spacing-section:      5rem;
+}
+
+/* ================================
+   BASE
+   ================================ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-warm-white);
+  color: var(--color-rose-dark);
+  line-height: 1.6;
+}
+
+/* ================================
+   TYPOGRAPHY
+   ================================ */
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-serif);
+  line-height: 1.2;
+  color: var(--color-rose-dark);
+}
+
+p {
+  color: var(--color-mauve);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+/* ================================
+   SCROLLBAR
+   ================================ */
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-rose-blush);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-rose-soft);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-rose-mid);
+}
+
+/* ================================
+   SELECTION
+   ================================ */
+
+::selection {
+  background: var(--color-rose-soft);
+  color: var(--color-rose-dark);
+}

@@ -1,0 +1,922 @@
+---
+// pages/cart.astro — SolePath
+import BaseLayout from '../layouts/BaseLayout.astro'
+---
+
+<BaseLayout title="Keranjang" description="Keranjang belanja SolePath — tinjau dan selesaikan pesananmu.">
+
+  <div class="cart-page">
+
+    <!-- ── Left: Cart items ── -->
+    <main class="cart-main">
+
+      <!-- Header -->
+      <div class="cart-header">
+        <div class="cart-header-top">
+          <a href="/" class="back-link" aria-label="Lanjut belanja">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/>
+            </svg>
+            Lanjut Belanja
+          </a>
+          <span class="cart-count-label" id="cart-count-label">0 item</span>
+        </div>
+
+        <h1 class="cart-title">
+          Keranjang <em>Belanja</em>
+        </h1>
+      </div>
+
+      <!-- Cart items list -->
+      <div class="cart-list" id="cart-list" role="list" aria-label="Item di keranjang">
+        <!-- populated by JS -->
+      </div>
+
+      <!-- Empty state -->
+      <div class="cart-empty hidden" id="cart-empty">
+        <div class="empty-icon" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007z"/>
+          </svg>
+        </div>
+        <h2 class="empty-title">Keranjangmu masih kosong</h2>
+        <p class="empty-sub">Temukan sepatu yang sempurna untuk setiap langkahmu.</p>
+        <a href="/#collections" class="btn-shop">Mulai Belanja</a>
+      </div>
+
+    </main>
+
+    <!-- ── Right: Summary ── -->
+    <aside class="cart-summary" aria-label="Ringkasan pesanan">
+      <div class="summary-inner">
+
+        <h2 class="summary-title">Ringkasan</h2>
+
+        <div class="summary-rows">
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <span id="sum-subtotal">Rp 0</span>
+          </div>
+          <div class="summary-row">
+            <span>Ongkos Kirim</span>
+            <span class="free-tag" id="sum-shipping">Gratis</span>
+          </div>
+          <div class="summary-row promo-row hidden" id="promo-row">
+            <span>Diskon Promo</span>
+            <span class="discount-tag" id="sum-discount">— Rp 0</span>
+          </div>
+        </div>
+
+        <div class="summary-divider" aria-hidden="true"></div>
+
+        <div class="summary-total">
+          <span>Total</span>
+          <span id="sum-total">Rp 0</span>
+        </div>
+
+        <!-- Promo code -->
+        <div class="promo-wrap">
+          <label for="promo-input" class="promo-label">Kode Promo</label>
+          <div class="promo-field">
+            <input
+              type="text"
+              id="promo-input"
+              placeholder="Masukkan kode..."
+              maxlength="20"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button class="promo-btn" id="promo-btn" type="button">Terapkan</button>
+          </div>
+          <span class="promo-msg hidden" id="promo-msg"></span>
+        </div>
+
+        <a href="/checkout" class="btn-checkout" id="btn-checkout">
+          <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/>
+          </svg>
+          Lanjut ke Checkout
+        </a>
+
+        <div class="secure-note" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
+          </svg>
+          <span>Checkout aman & terenkripsi</span>
+        </div>
+
+        <!-- You may also like -->
+        <div class="also-like" id="also-like">
+          <span class="also-label">Mungkin kamu suka</span>
+          <div class="also-items" id="also-items"></div>
+        </div>
+
+      </div>
+    </aside>
+
+  </div>
+
+</BaseLayout>
+
+<style>
+  /* ══ PAGE LAYOUT ══ */
+  .cart-page {
+    min-height: 100svh;
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    align-items: start;
+    background: var(--color-warm-white);
+  }
+
+  /* ══ MAIN / LEFT ══ */
+  .cart-main {
+    padding: 3.5rem 3.5rem 5rem;
+    max-width: 760px;
+    width: 100%;
+  }
+
+  /* ── Header ── */
+  .cart-header { margin-bottom: 2.5rem; }
+
+  .cart-header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    color: var(--color-mauve);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .back-link:hover { color: var(--color-rose-deep); }
+
+  .cart-count-label {
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-rose-mid);
+  }
+
+  .cart-title {
+    font-family: var(--font-serif);
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 600;
+    color: var(--color-rose-dark);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .cart-title em {
+    font-style: italic;
+    color: var(--color-rose-deep);
+  }
+
+  /* ── Cart list ── */
+  .cart-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  /* ── Cart item ── */
+  .cart-item {
+    display: grid;
+    grid-template-columns: 96px 1fr auto;
+    gap: 1.25rem;
+    align-items: center;
+    padding: 1.5rem 0;
+    border-bottom: 1px solid rgba(212, 120, 138, 0.12);
+    animation: fadeUp 0.4s ease both;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+
+  .cart-item.removing {
+    opacity: 0;
+    transform: translateX(20px);
+    pointer-events: none;
+  }
+
+  .item-img-wrap {
+    position: relative;
+    width: 96px;
+    height: 96px;
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--color-rose-blush);
+    flex-shrink: 0;
+  }
+
+  .item-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+  }
+
+  .cart-item:hover .item-img { transform: scale(1.05); }
+
+  .item-category-badge {
+    position: absolute;
+    bottom: 0.4rem;
+    left: 0.4rem;
+    font-family: var(--font-sans);
+    font-size: 0.56rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-rose-dark);
+    background: rgba(253, 246, 240, 0.88);
+    padding: 0.2rem 0.5rem;
+    border-radius: 999px;
+    backdrop-filter: blur(4px);
+  }
+
+  .item-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .item-name {
+    font-family: var(--font-serif);
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--color-rose-dark);
+    line-height: 1.25;
+  }
+
+  .item-meta {
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    color: var(--color-rose-mid);
+  }
+
+  .item-price-unit {
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    color: var(--color-mauve);
+    margin-top: 0.25rem;
+  }
+
+  /* ── Qty controls ── */
+  .item-qty {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.6rem;
+  }
+
+  .qty-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid rgba(212, 120, 138, 0.28);
+    background: transparent;
+    color: var(--color-rose-deep);
+    font-size: 1rem;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    flex-shrink: 0;
+  }
+
+  .qty-btn:hover {
+    background: var(--color-rose-deep);
+    border-color: var(--color-rose-deep);
+    color: #fdf6f0;
+  }
+
+  .qty-num {
+    font-family: var(--font-sans);
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--color-rose-dark);
+    min-width: 20px;
+    text-align: center;
+  }
+
+  /* ── Item right col ── */
+  .item-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.75rem;
+  }
+
+  .item-total {
+    font-family: var(--font-serif);
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--color-rose-deep);
+    white-space: nowrap;
+  }
+
+  .item-remove {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-family: var(--font-sans);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(212, 120, 138, 0.5);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.3rem 0;
+    transition: color 0.2s ease;
+  }
+
+  .item-remove:hover { color: #e05a6b; }
+
+  /* ── Empty state ── */
+  .cart-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 5rem 2rem;
+    gap: 1rem;
+  }
+
+  .cart-empty.hidden { display: none; }
+
+  .empty-icon {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    background: var(--color-rose-blush);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-rose-mid);
+    margin-bottom: 0.5rem;
+  }
+
+  .empty-title {
+    font-family: var(--font-serif);
+    font-size: 1.6rem;
+    font-weight: 600;
+    color: var(--color-rose-dark);
+  }
+
+  .empty-sub {
+    font-family: var(--font-sans);
+    font-size: 0.88rem;
+    color: var(--color-mauve);
+    max-width: 280px;
+    line-height: 1.65;
+  }
+
+  .btn-shop {
+    display: inline-flex;
+    align-items: center;
+    background: var(--color-rose-deep);
+    color: #fdf6f0;
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.85rem 2rem;
+    border-radius: 999px;
+    text-decoration: none;
+    transition: background 0.2s ease, transform 0.2s ease;
+    box-shadow: 0 4px 18px rgba(155, 58, 82, 0.22);
+    margin-top: 0.5rem;
+  }
+
+  .btn-shop:hover {
+    background: var(--color-rose-dark);
+    transform: translateY(-2px);
+  }
+
+  /* ══ SUMMARY / RIGHT ══ */
+  .cart-summary {
+    position: sticky;
+    top: 0;
+    min-height: 100svh;
+    background: var(--color-rose-blush);
+    border-left: 1px solid rgba(212, 120, 138, 0.14);
+    padding: 3.5rem 2rem 4rem;
+  }
+
+  .summary-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    margin-top: 3.5rem;
+  }
+
+  .summary-title {
+    font-family: var(--font-serif);
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: var(--color-rose-dark);
+    letter-spacing: -0.01em;
+    margin-bottom: 0.25rem;
+  }
+
+  .summary-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-sans);
+    font-size: 0.83rem;
+    color: var(--color-mauve);
+  }
+
+  .free-tag {
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    color: #4caf7d;
+    font-weight: 500;
+  }
+
+  .discount-tag {
+    font-family: var(--font-sans);
+    font-size: 0.83rem;
+    color: #e05a6b;
+    font-weight: 500;
+  }
+
+  .promo-row.hidden { display: none; }
+
+  .summary-divider {
+    height: 1px;
+    background: rgba(212, 120, 138, 0.2);
+  }
+
+  .summary-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-rose-mid);
+  }
+
+  #sum-total {
+    font-family: var(--font-serif);
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--color-rose-deep);
+    text-transform: none;
+    letter-spacing: -0.01em;
+  }
+
+  /* ── Promo ── */
+  .promo-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .promo-label {
+    font-family: var(--font-sans);
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-rose-mid);
+  }
+
+  .promo-field {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .promo-field input {
+    flex: 1;
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+    color: var(--color-rose-dark);
+    background: rgba(253, 246, 240, 0.8);
+    border: 1px solid rgba(212, 120, 138, 0.22);
+    border-radius: 10px;
+    padding: 0.65rem 0.9rem;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .promo-field input::placeholder { color: rgba(212, 120, 138, 0.4); }
+
+  .promo-field input:focus {
+    border-color: var(--color-rose-mid);
+    box-shadow: 0 0 0 3px rgba(212, 120, 138, 0.1);
+  }
+
+  .promo-btn {
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-rose-deep);
+    background: transparent;
+    border: 1px solid rgba(155, 58, 82, 0.3);
+    border-radius: 10px;
+    padding: 0.65rem 1rem;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+
+  .promo-btn:hover {
+    background: var(--color-rose-deep);
+    color: #fdf6f0;
+    border-color: var(--color-rose-deep);
+  }
+
+  .promo-msg {
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    line-height: 1.4;
+    padding: 0.1rem 0.2rem;
+  }
+
+  .promo-msg.success { color: #4caf7d; }
+  .promo-msg.error   { color: #e05a6b; }
+  .promo-msg.hidden  { display: none; }
+
+  /* ── Checkout btn ── */
+  .btn-checkout {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    background: var(--color-rose-deep);
+    color: #fdf6f0;
+    font-family: var(--font-sans);
+    font-size: 0.83rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 1rem 1.5rem;
+    border-radius: 999px;
+    text-decoration: none;
+    transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 4px 20px rgba(155, 58, 82, 0.24);
+  }
+
+  .btn-checkout:hover {
+    background: var(--color-rose-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(155, 58, 82, 0.32);
+  }
+
+  .btn-checkout.disabled {
+    pointer-events: none;
+    opacity: 0.4;
+    box-shadow: none;
+  }
+
+  /* ── Secure note ── */
+  .secure-note {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    font-family: var(--font-sans);
+    font-size: 0.66rem;
+    color: rgba(212, 120, 138, 0.5);
+    letter-spacing: 0.04em;
+  }
+
+  /* ── Also like ── */
+  .also-like {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(212, 120, 138, 0.15);
+  }
+
+  .also-label {
+    font-family: var(--font-sans);
+    font-size: 0.65rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-rose-mid);
+  }
+
+  .also-items {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .also-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-decoration: none;
+    padding: 0.5rem;
+    border-radius: 12px;
+    transition: background 0.18s ease;
+  }
+
+  .also-item:hover { background: rgba(212, 120, 138, 0.08); }
+
+  .also-img {
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    object-fit: cover;
+    background: var(--color-rose-soft);
+    flex-shrink: 0;
+  }
+
+  .also-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+
+  .also-name {
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--color-rose-dark);
+    line-height: 1.3;
+  }
+
+  .also-price {
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    color: var(--color-rose-mid);
+  }
+
+  /* ══ ANIMATIONS ══ */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ══ RESPONSIVE ══ */
+  @media (max-width: 1024px) {
+    .cart-page {
+      grid-template-columns: 1fr;
+    }
+
+    .cart-summary {
+      position: static;
+      min-height: unset;
+      border-left: none;
+      border-top: 1px solid rgba(212, 120, 138, 0.14);
+      padding: 2rem 1.5rem 3rem;
+    }
+
+    .summary-inner { margin-top: 0; }
+
+    .cart-main { padding: 2.5rem 2rem 3rem; max-width: 100%; }
+  }
+
+  @media (max-width: 640px) {
+    .cart-main { padding: 2rem 1.25rem 3rem; }
+
+    .cart-item {
+      grid-template-columns: 80px 1fr;
+      grid-template-rows: auto auto;
+    }
+
+    .item-right {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 0.5rem;
+      border-top: 1px dashed rgba(212, 120, 138, 0.15);
+    }
+
+    .item-img-wrap { width: 80px; height: 80px; }
+  }
+
+  @media (max-width: 480px) {
+    .cart-title { font-size: 1.8rem; }
+    .also-like { display: none; }
+  }
+</style>
+
+<script>
+  import { getCart, updateQuantity, removeFromCart, getCartTotal } from '../lib/stores/cart'
+  import { products } from '../lib/data/products'
+  import type { CartItem } from '../lib/types/index'
+
+  // ── Helpers ──────────────────────────────────────────
+  function fmt(n: number) {
+    return new Intl.NumberFormat('id-ID', {
+      style: 'currency', currency: 'IDR', minimumFractionDigits: 0,
+    }).format(n)
+  }
+
+  // ── Promo codes (simulated) ───────────────────────────
+  const PROMOS: Record<string, number> = {
+    'SOLEPATH10': 0.10,
+    'STEP20':     0.20,
+    'WELCOME15':  0.15,
+  }
+
+  let appliedDiscount = 0
+
+  // ── Render cart items ─────────────────────────────────
+  function render() {
+    const cart      = getCart()
+    const listEl    = document.getElementById('cart-list')!
+    const emptyEl   = document.getElementById('cart-empty')!
+    const countEl   = document.getElementById('cart-count-label')!
+    const checkBtn  = document.getElementById('btn-checkout')!
+
+    const totalItems = cart.reduce((s, i) => s + i.quantity, 0)
+    countEl.textContent = `${totalItems} item`
+
+    if (!cart.length) {
+      listEl.innerHTML  = ''
+      emptyEl.classList.remove('hidden')
+      checkBtn.classList.add('disabled')
+    } else {
+      emptyEl.classList.add('hidden')
+      checkBtn.classList.remove('disabled')
+
+      listEl.innerHTML = cart.map((item: CartItem, idx: number) => `
+        <div
+          class="cart-item"
+          role="listitem"
+          data-id="${item.product_id}"
+          data-size="${item.product_size}"
+          style="animation-delay:${idx * 0.07}s"
+        >
+          <div class="item-img-wrap">
+            <img
+              src="${(item as any).image ?? '/images/products/sneaker-01.jpg'}"
+              alt="${item.product_name}"
+              class="item-img"
+              loading="lazy"
+            />
+            <span class="item-category-badge">${item.product_category}</span>
+          </div>
+
+          <div class="item-info">
+            <h3 class="item-name">${item.product_name}</h3>
+            <p class="item-meta">Size ${item.product_size}</p>
+            <p class="item-price-unit">${fmt(item.product_price)} / pcs</p>
+            <div class="item-qty">
+              <button
+                class="qty-btn qty-dec"
+                aria-label="Kurangi jumlah ${item.product_name}"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 12h-15"/>
+                </svg>
+              </button>
+              <span class="qty-num">${item.quantity}</span>
+              <button
+                class="qty-btn qty-inc"
+                aria-label="Tambah jumlah ${item.product_name}"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="item-right">
+            <span class="item-total">${fmt(item.product_price * item.quantity)}</span>
+            <button class="item-remove" aria-label="Hapus ${item.product_name}">
+              <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/>
+              </svg>
+              Hapus
+            </button>
+          </div>
+        </div>
+      `).join('')
+
+      // Bind qty & remove events
+      listEl.querySelectorAll('.cart-item').forEach(itemEl => {
+        const id   = Number((itemEl as HTMLElement).dataset.id)
+        const size = (itemEl as HTMLElement).dataset.size!
+        const current = cart.find(c => c.product_id === id && c.product_size === size)!
+
+        itemEl.querySelector('.qty-dec')?.addEventListener('click', () => {
+          updateQuantity(id, size, current.quantity - 1)
+          render()
+          updateSummary()
+        })
+
+        itemEl.querySelector('.qty-inc')?.addEventListener('click', () => {
+          updateQuantity(id, size, current.quantity + 1)
+          render()
+          updateSummary()
+        })
+
+        itemEl.querySelector('.item-remove')?.addEventListener('click', () => {
+          itemEl.classList.add('removing')
+          setTimeout(() => {
+            removeFromCart(id, size)
+            render()
+            updateSummary()
+          }, 280)
+        })
+      })
+    }
+
+    updateSummary()
+    renderAlsoLike(cart)
+  }
+
+  // ── Update summary numbers ────────────────────────────
+  function updateSummary() {
+    const subtotal = getCartTotal()
+    const discount = Math.round(subtotal * appliedDiscount)
+    const total    = subtotal - discount
+
+    document.getElementById('sum-subtotal')!.textContent = fmt(subtotal)
+    document.getElementById('sum-total')!.textContent    = fmt(total)
+
+    if (discount > 0) {
+      document.getElementById('sum-discount')!.textContent = `— ${fmt(discount)}`
+      document.getElementById('promo-row')!.classList.remove('hidden')
+    } else {
+      document.getElementById('promo-row')!.classList.add('hidden')
+    }
+  }
+
+  // ── Promo code ────────────────────────────────────────
+  document.getElementById('promo-btn')?.addEventListener('click', () => {
+    const input   = document.getElementById('promo-input') as HTMLInputElement
+    const msgEl   = document.getElementById('promo-msg')!
+    const code    = input.value.trim().toUpperCase()
+
+    msgEl.className = 'promo-msg'
+
+    if (!code) {
+      msgEl.textContent = 'Masukkan kode promo terlebih dahulu.'
+      msgEl.classList.add('error')
+      return
+    }
+
+    if (PROMOS[code]) {
+      appliedDiscount = PROMOS[code]
+      msgEl.textContent = `Kode berhasil! Diskon ${PROMOS[code] * 100}% diterapkan.`
+      msgEl.classList.add('success')
+      input.disabled = true
+      ;(document.getElementById('promo-btn') as HTMLButtonElement).disabled = true
+      updateSummary()
+    } else {
+      msgEl.textContent = 'Kode promo tidak valid atau sudah kedaluwarsa.'
+      msgEl.classList.add('error')
+      appliedDiscount = 0
+      updateSummary()
+    }
+  })
+
+  // ── Also like (products not in cart) ─────────────────
+  function renderAlsoLike(cart: CartItem[]) {
+    const cartIds = new Set(cart.map(c => c.product_id))
+    const recs    = products.filter(p => !cartIds.has(p.id)).slice(0, 3)
+    const el      = document.getElementById('also-items')!
+    const wrap    = document.getElementById('also-like')!
+
+    if (!recs.length) { wrap.style.display = 'none'; return }
+    wrap.style.display = ''
+
+    el.innerHTML = recs.map(p => `
+      <a href="/products/${p.id}" class="also-item">
+        <img src="${(p as any).image}" alt="${p.product_name}" class="also-img" loading="lazy" />
+        <div class="also-info">
+          <span class="also-name">${p.product_name}</span>
+          <span class="also-price">${new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',minimumFractionDigits:0}).format(p.product_price)}</span>
+        </div>
+      </a>
+    `).join('')
+  }
+
+  // ── Init ─────────────────────────────────────────────
+  render()
+
+  // Re-render if cart updated from another tab
+  window.addEventListener('cart-updated', () => { render() })
+  window.addEventListener('storage', () => { render() })
+</script>

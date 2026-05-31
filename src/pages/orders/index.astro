@@ -1,0 +1,405 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro'
+export const prerender = false
+---
+
+<BaseLayout title="Pesanan Saya" description="Riwayat pesananmu di SolePath.">
+
+  <div class="orders-page">
+
+    <!-- Header -->
+    <div class="orders-header">
+      <a href="/" class="back-link" aria-label="Kembali berbelanja">
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/>
+        </svg>
+        Kembali Belanja
+      </a>
+
+      <div class="header-title-group">
+        <span class="brand-name">SolePath</span>
+        <div class="title-row">
+          <h1 class="page-title">Pesanan Saya</h1>
+          <button class="btn-clear hidden" id="btn-clear" type="button">Hapus Semua</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div class="orders-content">
+
+      <!-- Empty state -->
+      <div class="empty-state hidden" id="empty-state">
+        <div class="empty-icon" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.1">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007z"/>
+          </svg>
+        </div>
+        <h2 class="empty-title">Belum ada pesanan</h2>
+        <p class="empty-sub">Kamu belum pernah melakukan pembelian di SolePath.</p>
+        <a href="/" class="btn-shop">Mulai Belanja</a>
+      </div>
+
+      <!-- Orders list -->
+      <div id="orders-list" class="orders-list"></div>
+
+    </div>
+
+  </div>
+
+</BaseLayout>
+
+<style>
+  .orders-page {
+    min-height: 100svh;
+    background: var(--color-warm-white);
+    padding: 3rem 4rem 5rem;
+    max-width: 860px;
+    margin: 0 auto;
+  }
+
+  /* ── Header ── */
+  .orders-header {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    color: var(--color-mauve);
+    text-decoration: none;
+    transition: color 0.2s ease;
+    width: fit-content;
+  }
+
+  .back-link:hover { color: var(--color-rose-deep); }
+
+  .header-title-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .brand-name {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 0.85rem;
+    color: var(--color-rose-mid);
+    letter-spacing: 0.04em;
+  }
+
+  .page-title {
+    font-family: var(--font-serif);
+    font-size: 2.2rem;
+    font-weight: 600;
+    color: var(--color-rose-dark);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .btn-clear {
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgba(212, 120, 138, 0.5);
+    background: transparent;
+    border: 1px solid rgba(212, 120, 138, 0.2);
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .btn-clear:hover {
+    color: var(--color-rose-deep);
+    border-color: var(--color-rose-mid);
+  }
+
+  .btn-clear.hidden { display: none; }
+
+  /* ── Empty state ── */
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 5rem 2rem;
+    gap: 1rem;
+  }
+
+  .empty-state.hidden { display: none; }
+
+  .empty-icon {
+    width: 88px; height: 88px;
+    border-radius: 50%;
+    background: rgba(249, 228, 232, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-rose-mid);
+    margin-bottom: 0.5rem;
+  }
+
+  .empty-title {
+    font-family: var(--font-serif);
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--color-rose-dark);
+    letter-spacing: -0.01em;
+  }
+
+  .empty-sub {
+    font-family: var(--font-sans);
+    font-size: 0.88rem;
+    color: var(--color-mauve);
+    max-width: 300px;
+    line-height: 1.6;
+  }
+
+  .btn-shop {
+    margin-top: 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--color-rose-deep);
+    color: #fdf6f0;
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.9rem 2rem;
+    border-radius: 999px;
+    text-decoration: none;
+    transition: background 0.2s ease, transform 0.2s ease;
+    box-shadow: 0 4px 18px rgba(155, 58, 82, 0.22);
+  }
+
+  .btn-shop:hover {
+    background: var(--color-rose-dark);
+    transform: translateY(-1px);
+  }
+
+  /* ── Orders list ── */
+  .orders-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  /* ── Order card (injected via JS) ── */
+  .order-card {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 1.25rem;
+    background: #fff;
+    border: 1px solid rgba(212, 120, 138, 0.18);
+    border-radius: 18px;
+    padding: 1.4rem 1.6rem;
+    text-decoration: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .order-card:hover {
+    border-color: var(--color-rose-mid);
+    box-shadow: 0 6px 28px rgba(212, 120, 138, 0.12);
+    transform: translateY(-2px);
+  }
+
+  .oc-left {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .oc-top {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .oc-id {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-rose-dark);
+    letter-spacing: 0.02em;
+  }
+
+  .oc-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-family: var(--font-sans);
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+  }
+
+  .oc-status.pending    { background: rgba(249, 228, 155, 0.35); color: #8a6c00; border-color: rgba(220, 170, 0, 0.25); }
+  .oc-status.processing { background: rgba(180, 210, 249, 0.35); color: #1a5fa0; border-color: rgba(60, 145, 230, 0.25); }
+  .oc-status.shipped    { background: rgba(180, 230, 200, 0.35); color: #1a6b40; border-color: rgba(60, 180, 110, 0.25); }
+  .oc-status.done       { background: rgba(212, 120, 138, 0.12); color: var(--color-rose-deep); border-color: rgba(212, 120, 138, 0.25); }
+
+  .oc-meta {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .oc-date {
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    color: var(--color-mauve);
+  }
+
+  .oc-items {
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    color: rgba(212, 120, 138, 0.6);
+  }
+
+  .oc-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.4rem;
+  }
+
+  .oc-total {
+    font-family: var(--font-serif);
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--color-rose-deep);
+    letter-spacing: -0.01em;
+  }
+
+  .oc-arrow {
+    color: rgba(212, 120, 138, 0.4);
+    transition: color 0.2s ease, transform 0.2s ease;
+  }
+
+  .order-card:hover .oc-arrow {
+    color: var(--color-rose-deep);
+    transform: translateX(3px);
+  }
+
+  /* ── Animations ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 768px) {
+    .orders-page { padding: 2.5rem 1.5rem 4rem; }
+  }
+
+  @media (max-width: 480px) {
+    .orders-page  { padding: 2rem 1.25rem 3rem; }
+    .page-title   { font-size: 1.75rem; }
+    .order-card   { grid-template-columns: 1fr; }
+    .oc-right     { flex-direction: row; align-items: center; justify-content: space-between; }
+  }
+</style>
+
+<script>
+  const STATUS_LABELS: Record<string, string> = {
+    pending:    'Menunggu',
+    processing: 'Diproses',
+    shipped:    'Dikirim',
+    done:       'Selesai',
+  }
+
+  function fmt(n: number) {
+    return new Intl.NumberFormat('id-ID', {
+      style: 'currency', currency: 'IDR', minimumFractionDigits: 0,
+    }).format(n)
+  }
+
+  function fmtDate(iso: string) {
+    return new Date(iso).toLocaleDateString('id-ID', {
+      day: 'numeric', month: 'long', year: 'numeric',
+    })
+  }
+
+  function render() {
+    let orders: any[] = []
+    try {
+      orders = JSON.parse(localStorage.getItem('solepath-orders') ?? '[]')
+    } catch { /* skip */ }
+
+    const listEl  = document.getElementById('orders-list')!
+    const emptyEl = document.getElementById('empty-state')!
+
+    if (!orders.length) {
+      emptyEl.classList.remove('hidden')
+      return
+    }
+
+    // Urutkan terbaru dulu
+    orders.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+
+    listEl.innerHTML = orders.map((o, i) => {
+      const itemCount = (o.items ?? []).length
+      const label     = STATUS_LABELS[o.order_status] ?? o.order_status
+
+      return `
+        <a class="order-card" href="/orders/${o.order_id}" style="animation-delay:${i * 0.06}s" aria-label="Pesanan ${o.order_id}">
+          <div class="oc-left">
+            <div class="oc-top">
+              <span class="oc-id">${o.order_id}</span>
+              <span class="oc-status ${o.order_status}">${label}</span>
+            </div>
+            <div class="oc-meta">
+              <span class="oc-date">${fmtDate(o.created_at)}</span>
+              <span class="oc-items">${itemCount} item${itemCount !== 1 ? '' : ''}</span>
+            </div>
+          </div>
+          <div class="oc-right">
+            <span class="oc-total">${fmt(o.total ?? 0)}</span>
+            <svg class="oc-arrow" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
+            </svg>
+          </div>
+        </a>
+      `
+    }).join('')
+
+    document.getElementById('btn-clear')!.classList.remove('hidden')
+  }
+
+  render()
+
+  document.getElementById('btn-clear')?.addEventListener('click', () => {
+    if (!confirm('Hapus semua riwayat pesanan?')) return
+    localStorage.removeItem('solepath-orders')
+    document.getElementById('orders-list')!.innerHTML = ''
+    document.getElementById('empty-state')!.classList.remove('hidden')
+    document.getElementById('btn-clear')!.classList.add('hidden')
+  })
+</script>
